@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year, Batki! ☕✨</title>
+  <!-- Google Fonts for cozy artisanal café typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --espresso: #2c1a12;
+      --espresso-dark: #1a0f0a;
+      --roast: #4a2c1d;
+      --caramel: #c88d55;
+      --gold: #f0c06c;
+      --latte: #e8d5c4;
+      --cream: #faf3ea;
+      --parchment: #f4e6d4;
+      --accent-red: #b83b3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #3b2419 0%, #1d110c 100%);
+      color: var(--cream);
+      font-family: 'Quicksand', sans-serif;
+      touch-action: none;
+    }
+
+    /* Subtle ambient background canvas for steam & sparkles */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Coffee Bean Progress Indicator */
+    #progress-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 50;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(26, 15, 10, 0.55);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(240, 192, 108, 0.2);
+    }
+
+    .bean-dot {
+      width: 10px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(232, 213, 196, 0.22);
+      position: relative;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bean-dot:hover {
+      background: rgba(240, 192, 108, 0.55);
+      transform: scale(1.15);
+    }
+
+    .bean-dot::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 50%;
+      width: 1px;
+      background: rgba(26, 15, 10, 0.5);
+      transform: translateX(-50%) rotate(15deg);
+      border-radius: 2px;
+    }
+
+    .bean-dot.active {
+      background: linear-gradient(135deg, var(--gold), var(--caramel));
+      transform: scale(1.25);
+      box-shadow: 0 0 10px rgba(240, 192, 108, 0.65);
+    }
+
+    .bean-dot.done {
+      background: var(--caramel);
+      opacity: 0.9;
+    }
+
+    /* Page Container */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 20px 44px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(60px) scale(0.96);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .page.exit-left {
+      opacity: 0;
+      transform: translateX(-60px) scale(0.96);
+    }
+
+    /* Typography helpers */
+    .title-serif {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-size: clamp(1.7rem, 4.8vw, 2.7rem);
+      line-height: 1.2;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      margin-bottom: 10px;
+    }
+
+    .script-font {
+      font-family: 'Caveat', cursive;
+    }
+
+    .subtitle {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      color: var(--latte);
+      max-width: 440px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      opacity: 0.92;
+    }
+
+    /* Subtle Gesture Cue (NO button styling) */
+    .gesture-cue {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 40;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      transition: opacity 0.4s ease;
+    }
+
+    .gesture-cue.hidden {
+      opacity: 0;
+    }
+
+    .cue-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.5); opacity: 1; }
+    }
+
+    .cue-arrow {
+      display: inline-block;
+      animation: slideArrow 1.5s infinite ease-in-out;
+    }
+
+    @keyframes slideArrow {
+      0%, 100% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(-8px); opacity: 1; }
+    }
+
+    .cue-arrow-up {
+      display: inline-block;
+      animation: slideArrowUp 1.5s infinite ease-in-out;
+    }
+
+    @keyframes slideArrowUp {
+      0%, 100% { transform: translateY(4px); opacity: 0.5; }
+      50% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* Subtle clickable edge zones for laptop/desktop navigation (NO buttons) */
+    .edge-nav {
+      position: fixed;
+      top: 72px;
+      bottom: 64px;
+      width: clamp(32px, 7vw, 68px);
+      z-index: 30;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(240, 192, 108, 0.28);
+      font-size: 1.8rem;
+      transition: color 0.3s ease, background 0.3s ease;
+      user-select: none;
+    }
+    .edge-nav:hover {
+      color: rgba(240, 192, 108, 0.85);
+      background: radial-gradient(circle at center, rgba(240, 192, 108, 0.08), transparent 70%);
+    }
+    .edge-nav.left { left: 0; }
+    .edge-nav.right { right: 0; }
+    .edge-nav.disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Confetti / Sparkle Burst Layer */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .fx-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: particleFly 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ================= PAGE 1: Steaming Welcome ================= */
+    .cup-stage {
+      position: relative;
+      width: 200px;
+      height: 270px;
+      margin: 16px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .cup-lid {
+      position: absolute;
+      top: 24px;
+      width: 156px;
+      height: 40px;
+      background: linear-gradient(180deg, #fffdf9, #e5d8c8);
+      border-radius: 16px 16px 6px 6px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      z-index: 4;
+      cursor: grab;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .cup-lid::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 16px;
+      background: #f8f1e7;
+      border-radius: 8px 8px 2px 2px;
+    }
+
+    .cup-lid.opened {
+      transform: translateY(-130px) rotate(-18deg);
+      opacity: 0;
+    }
+
+    .cup-body {
+      position: relative;
+      width: 136px;
+      height: 200px;
+      background: linear-gradient(90deg, #dfd0be 0%, #f7efe5 45%, #d6c3ad 100%);
+      clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+      border-radius: 0 0 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 10px 18px rgba(74, 44, 29, 0.25);
+      z-index: 2;
+    }
+
+    .cup-sleeve {
+      width: 100%;
+      height: 82px;
+      background: linear-gradient(90deg, #7c4d2f 0%, #a86c43 50%, #6d4126 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-top: 2px solid rgba(255, 232, 200, 0.25);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .cup-sleeve-name {
+      font-family: 'Caveat', cursive;
+      font-size: 2.3rem;
+      color: var(--cream);
+      letter-spacing: 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      line-height: 1;
+    }
+
+    .cup-sleeve-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .p1-reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: all 0.7s ease;
+      margin-top: 10px;
+    }
+
+    .p1-reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= PAGE 2: Scratch Receipt ================= */
+    .receipt-card {
+      position: relative;
+      width: min(340px, 88vw);
+      background: var(--parchment);
+      color: var(--espresso);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      background-image:
+        radial-gradient(circle at 86% 18%, transparent 28px, rgba(120, 72, 36, 0.14) 30px, transparent 36px),
+        radial-gradient(circle at 12% 88%, transparent 20px, rgba(120, 72, 36, 0.11) 22px, transparent 27px);
+    }
+
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      margin-top: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff9f0;
+      border: 2px dashed var(--caramel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .scratch-message {
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: var(--roast);
+      font-weight: 700;
+    }
+
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ================= PAGE 3: Flip Bill Twist ================= */
+    .flip-scene {
+      width: min(330px, 88vw);
+      height: 310px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .bill-front {
+      background: #fdf6ec;
+      color: var(--espresso);
+      border-top: 6px dotted var(--roast);
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(74, 44, 29, 0.25);
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .stamp-mark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-14deg) scale(2.4);
+      border: 4px solid var(--accent-red);
+      color: var(--accent-red);
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      border-radius: 8px;
+      opacity: 0;
+      background: rgba(253, 246, 236, 0.88);
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .stamp-mark.stamped {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(-14deg) scale(1);
+    }
+
+    .bill-back {
+      background: linear-gradient(135deg, #52301f, #2e1910);
+      color: var(--cream);
+      border: 2px solid var(--gold);
+      transform: rotateY(180deg);
+    }
+
+    /* ================= PAGE 4: Brew Your Cup ================= */
+    .brew-area {
+      position: relative;
+      width: min(360px, 92vw);
+      height: 310px;
+      margin: 6px auto;
+    }
+
+    .brew-mug {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 148px;
+      height: 118px;
+      background: linear-gradient(90deg, #f3e8db, #fffaf2, #dfcbb5);
+      border-radius: 12px 12px 58px 58px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 8px;
+      z-index: 2;
+    }
+
+    .brew-mug::after {
+      content: '';
+      position: absolute;
+      right: -28px;
+      top: 18px;
+      width: 34px;
+      height: 54px;
+      border: 11px solid #e6d6c3;
+      border-left: none;
+      border-radius: 0 30px 30px 0;
+    }
+
+    .brew-liquid {
+      width: 128px;
+      height: 36px;
+      border-radius: 50%;
+      background: #4b2b1a;
+      border: 4px solid #f5ece1;
+      transition: background 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .flavor-cloud {
+      position: absolute;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(250, 243, 234, 0.94);
+      color: var(--espresso);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      z-index: 5;
+      transition: transform 0.35s ease, opacity 0.4s ease;
+      touch-action: none;
+    }
+
+    .flavor-cloud.used {
+      opacity: 0;
+      transform: scale(0.3);
+      pointer-events: none;
+    }
+
+    .brew-compliment {
+      min-height: 28px;
+      color: var(--gold);
+      font-family: 'Caveat', cursive;
+      font-size: 1.55rem;
+      margin-top: 6px;
+    }
+
+    /* ================= PAGE 5: Mystery Gift Bag ================= */
+    .gift-stage {
+      position: relative;
+      width: 240px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto;
+    }
+
+    .gift-bag {
+      position: relative;
+      width: 170px;
+      height: 195px;
+      background: linear-gradient(160deg, #c79a6b, #9c6f44);
+      border-radius: 10px 10px 18px 18px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      color: var(--espresso-dark);
+      transition: transform 0.6s ease, opacity 0.5s ease;
+    }
+
+    .gift-twine {
+      position: absolute;
+      top: 52%;
+      left: -14px;
+      right: -14px;
+      height: 12px;
+      background: repeating-linear-gradient(45deg, #f3e0c2, #f3e0c2 6px, #c4a47a 6px, #c4a47a 12px);
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.6s ease, opacity 0.5s ease;
+    }
+
+    .gift-bag.opened {
+      transform: scale(0.75) translateY(30px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gift-coupon {
+      position: absolute;
+      width: min(310px, 86vw);
+      background: linear-gradient(135deg, #fff8ee, #f0d7b5);
+      color: var(--espresso);
+      border: 3px dashed var(--roast);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+      transform: scale(0.5) translateY(40px);
+      opacity: 0;
+      transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .gift-coupon.show {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    /* ================= PAGE 6: Prize Wheel ================= */
+    .wheel-wrap {
+      position: relative;
+      width: min(280px, 78vw);
+      height: min(280px, 78vw);
+      margin: 12px auto;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--gold);
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+      z-index: 5;
+    }
+
+    #wheel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+    }
+
+    .wheel-result {
+      min-height: 36px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.7rem;
+      color: var(--gold);
+      margin-top: 8px;
+    }
+
+    /* ================= PAGE 7: Polaroids ================= */
+    .polaroid-string {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      max-width: 680px;
+      margin-top: 12px;
+      padding-top: 18px;
+      border-top: 2px dashed rgba(240, 192, 108, 0.45);
+    }
+
+    .polaroid-wrap {
+      width: 132px;
+      height: 168px;
+      perspective: 900px;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .polaroid-wrap {
+        width: 160px;
+        height: 196px;
+      }
+    }
+
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .polaroid-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 6px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .polaroid-front {
+      background: #fdf9f3;
+      padding: 10px 10px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--espresso);
+    }
+
+    .polaroid-photo {
+      width: 100%;
+      flex: 1;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #5e3824, #b07a4b);
+      margin-bottom: 6px;
+    }
+
+    .polaroid-back {
+      background: linear-gradient(135deg, #f3e0c2, #e5c393);
+      color: var(--espresso);
+      transform: rotateY(180deg);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    /* ================= PAGE 8: Latte Foam Wipe ================= */
+    .latte-cup-top {
+      position: relative;
+      width: min(260px, 76vw);
+      height: min(260px, 76vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, #75462a 0%, #4b2a17 70%, #2d180c 100%);
+      border: 14px solid #f7efe5;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto;
+    }
+
+    .latte-hidden-msg {
+      padding: 18px;
+      text-align: center;
+      color: var(--cream);
+    }
+
+    .latte-heart {
+      font-size: 3.1rem;
+      filter: drop-shadow(0 4px 12px rgba(240, 192, 108, 0.5));
+      margin-bottom: 4px;
+    }
+
+    #wipe-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ================= PAGE 9: Wish Jar ================= */
+    .jar-stage {
+      position: relative;
+      width: 190px;
+      height: 230px;
+      margin: 16px auto;
+      cursor: pointer;
+    }
+
+    .mason-jar {
+      position: relative;
+      width: 150px;
+      height: 190px;
+      margin: 20px auto 0;
+      border-radius: 26px 26px 34px 34px;
+      background: rgba(255, 245, 224, 0.12);
+      border: 3px solid rgba(255, 240, 210, 0.48);
+      box-shadow: inset 0 0 28px rgba(240, 192, 108, 0.25), 0 14px 34px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mason-jar::before {
+      content: '';
+      position: absolute;
+      top: -18px;
+      width: 112px;
+      height: 22px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #b07a4b, #e3b978, #8c5a32);
+    }
+
+    .jar-counter {
+      font-family: 'Caveat', cursive;
+      font-size: 1.9rem;
+      color: var(--gold);
+    }
+
+    .floating-lantern {
+      position: fixed;
+      bottom: 35%;
+      left: 50%;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #ffe5a3, #e69d3f);
+      color: var(--espresso-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 0 24px rgba(240, 192, 108, 0.85);
+      pointer-events: none;
+      z-index: 55;
+      animation: floatUpLantern 3.2s ease-out forwards;
+    }
+
+    @keyframes floatUpLantern {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--drift)), -280px) scale(1.05); opacity: 0; }
+    }
+
+    /* ================= PAGE 10: Grand Finale Clink ================= */
+    .clink-stage {
+      position: relative;
+      width: min(360px, 94vw);
+      height: 150px;
+      margin: 18px auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .clink-mug {
+      width: 96px;
+      height: 108px;
+      background: linear-gradient(180deg, #fffaf2, #dcc6ad);
+      border-radius: 10px 10px 36px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+
+    .clink-msg {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.8s ease;
+      max-width: 420px;
+    }
+
+    .clink-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient-canvas"></canvas>
+  <div id="fx-layer"></div>
+
+  <!-- 10 Coffee Bean Progress Indicator -->
+  <div id="progress-bar" aria-label="Progress"></div>
+
+  <!-- Subtle clickable side edges for laptop/tablet navigation (not buttons) -->
+  <div id="edge-left" class="edge-nav left disabled" aria-label="Previous page">‹</div>
+  <div id="edge-right" class="edge-nav right" aria-label="Next page">›</div>
+
+  <!-- Gesture Hint (No buttons) -->
+  <div id="gesture-cue" class="gesture-cue">
+    <span class="cue-dot"></span>
+    <span id="cue-text">Slide up or tap the cup lid</span>
+  </div>
+
+  <main id="app">
+    <!-- PAGE 1 -->
+    <section class="page active" data-page="0">
+      <div class="title-serif">A Warm Brew for 2027</div>
+      <div class="subtitle">Something cozy is steaming inside just for you, Batki.</div>
+      <div class="cup-stage" id="p1-cup">
+        <div class="cup-lid" id="p1-lid"></div>
+        <div class="cup-body">
+          <div class="cup-sleeve">
+            <div class="cup-sleeve-name">BATKI</div>
+            <div class="cup-sleeve-sub">Est. Bestie</div>
+          </div>
+        </div>
+      </div>
+      <div class="p1-reveal" id="p1-reveal">
+        <div class="script-font" style="font-size: 2.4rem; color: var(--gold);">Happy New Year, Batki! ☕✨</div>
+        <div class="subtitle" style="margin-bottom: 0;">Here's to endless laughs, warm cups & unforgettable moments.</div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page" data-page="1">
+      <div class="title-serif">The Secret Forecast</div>
+      <div class="receipt-card">
+        <div style="font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:700;">Batki's 2027 Brew Forecast</div>
+        <div style="font-size:0.8rem; opacity:0.7;">ORDER #2027 • EXTRA SPECIAL</div>
+        <div class="scratch-wrap" id="scratch-wrap">
+          <div class="scratch-message">
+            100% chance of great coffee, zero tolerance for cold lattes, big wins, and endless laughs together! ✨
+          </div>
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="page" data-page="2">
+      <div class="title-serif">Wait... Who's Paying?</div>
+      <div class="subtitle">Let's settle the tab for 2026 before we step into 2027.</div>
+      <div class="flip-scene" id="p3-card">
+        <div class="flip-card-inner" id="p3-inner">
+          <div class="flip-face bill-front">
+            <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:1.2rem; margin-bottom:10px;">☕ 2026 Memories Bill</div>
+            <div class="bill-row"><span>Inside Jokes</span><span>Priceless</span></div>
+            <div class="bill-row"><span>Listening to Rants</span><span>₹0.00</span></div>
+            <div class="bill-row"><span>Coffee Runs</span><span>∞</span></div>
+            <div class="bill-row" style="border:none; font-size:1.1rem; color:var(--roast); margin-top:6px;">
+              <span>Total Due</span><span>Pure Love</span>
+            </div>
+            <div class="stamp-mark" id="p3-stamp">PAID IN FULL BY<br/>FRIENDSHIP</div>
+          </div>
+          <div class="bill-back">
+            <div class="script-font" style="font-size:2.1rem; color:var(--gold); margin-bottom:8px;">Plot Twist! 😄</div>
+            <p style="font-size:1.1rem; line-height:1.5;">Just kidding, you still owe me a coffee date in 2027! (And maybe fries too.)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="page" data-page="3">
+      <div class="title-serif">Brew Your 2027 Cup</div>
+      <div class="subtitle">Drag or tap all 4 flavor clouds into your mug.</div>
+      <div class="brew-area" id="brew-area">
+        <div class="flavor-cloud" data-color="#7c3e26" data-msg="Extra Chaos added! Life's never boring with you." style="top:12px; left:6px;">⚡ Extra Chaos</div>
+        <div class="flavor-cloud" data-color="#a86a32" data-msg="Pure Joy swirled in! May every morning glow." style="top:16px; right:6px;">☀️ Pure Joy</div>
+        <div class="flavor-cloud" data-color="#6b4b3a" data-msg="Cozy Naps included! Zero burnout allowed." style="top:92px; left:10px;">🌙 Cozy Naps</div>
+        <div class="flavor-cloud" data-color="#c88d55" data-msg="Success Shot poured! Big dreams loading..." style="top:92px; right:10px;">🚀 Success Shot</div>
+        <div class="brew-mug" id="brew-mug">
+          <div class="brew-liquid" id="brew-liquid"></div>
+        </div>
+      </div>
+      <div class="brew-compliment" id="brew-compliment"></div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section class="page" data-page="4">
+      <div class="title-serif">A Mystery Gift</div>
+      <div class="subtitle">Slide across the twine ribbon to untie your surprise.</div>
+      <div class="gift-stage" id="gift-stage">
+        <div class="gift-bag" id="gift-bag">
+          <div class="script-font" style="font-size:1.9rem; font-weight:700;">For Batki</div>
+          <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.1em; margin-top:4px;">Do Not Open Until 2027</div>
+          <div class="gift-twine" id="gift-twine"></div>
+        </div>
+        <div class="gift-coupon" id="gift-coupon">
+          <div style="font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--roast); font-weight:700;">🎁 Gift #1 Unlocked</div>
+          <div class="script-font" style="font-size:2.1rem; color:var(--espresso); margin:6px 0;">Unlimited Free Coffee & Gossip Coupon</div>
+          <div style="font-size:0.9rem; opacity:0.85;">Redeemable anytime, anywhere in 2027. No expiry date!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6 -->
+    <section class="page" data-page="5">
+      <div class="title-serif">Café Wheel of Surprises</div>
+      <div class="subtitle">Flick or swipe the wheel to spin your 2027 treat!</div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="320" height="320"></canvas>
+      </div>
+      <div class="wheel-result" id="wheel-result"></div>
+    </section>
+
+    <!-- PAGE 7 -->
+    <section class="page" data-page="6">
+      <div class="title-serif">Memory Polaroids</div>
+      <div class="subtitle">Tap all 3 Polaroids to flip them and read what's behind.</div>
+      <div class="polaroid-string">
+        <div class="polaroid-wrap" data-pol="0">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-photo">☕</div>
+              <div class="script-font" style="font-size:1.25rem;">Coffee Talks</div>
+            </div>
+            <div class="polaroid-face polaroid-back">You turn even the dullest days into the warmest conversations.</div>
+          </div>
+        </div>
+        <div class="polaroid-wrap" data-pol="1">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-photo">😂</div>
+              <div class="script-font" style="font-size:1.25rem;">Zero Filter</div>
+            </div>
+            <div class="polaroid-face polaroid-back">Thank you for laughing at my worst jokes like they're comedy gold.</div>
+          </div>
+        </div>
+        <div class="polaroid-wrap" data-pol="2">
+          <div class="polaroid-inner">
+            <div class="polaroid-face polaroid-front">
+              <div class="polaroid-photo">✨</div>
+              <div class="script-font" style="font-size:1.25rem;">Always There</div>
+            </div>
+            <div class="polaroid-face polaroid-back">Batki, having you as a best friend is my favorite blessing.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 8 -->
+    <section class="page" data-page="7">
+      <div class="title-serif">Hidden Latte Art</div>
+      <div class="subtitle">Wipe the cocoa powder away with your finger or cursor.</div>
+      <div class="latte-cup-top" id="wipe-wrap">
+        <div class="latte-hidden-msg">
+          <div class="latte-heart">🤍</div>
+          <div class="script-font" style="font-size:1.65rem; color:var(--gold); line-height:1.2;">Thanks for making life sweeter, Batki.</div>
+        </div>
+        <canvas id="wipe-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- PAGE 9 -->
+    <section class="page" data-page="8">
+      <div class="title-serif">The 2027 Wish Jar</div>
+      <div class="subtitle">Tap the jar 5 times to release your glowing New Year wishes.</div>
+      <div class="jar-stage" id="p9-jar">
+        <div class="mason-jar">
+          <div class="jar-counter" id="jar-counter">5 left ✨</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 10 -->
+    <section class="page" data-page="9">
+      <div class="title-serif">Grand Finale Toast</div>
+      <div class="subtitle" id="p10-sub">Slide both coffee mugs toward the center to clink them!</div>
+      <div class="clink-stage" id="clink-stage">
+        <div class="clink-mug" id="mug-left">☕</div>
+        <div class="clink-mug" id="mug-right">☕</div>
+      </div>
+      <div class="clink-msg" id="clink-msg">
+        <div class="script-font" style="font-size:2.2rem; color:var(--gold); line-height:1.25;">
+          Cheers to another year of chaos, comfort, and coffee, Batki! Happy New Year!
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const totalPages = 10;
+      let currentPage = 0;
+      const pages = Array.from(document.querySelectorAll('.page'));
+      const progressBar = document.getElementById('progress-bar');
+      const cueText = document.getElementById('cue-text');
+      const fxLayer = document.getElementById('fx-layer');
+
+      // Completion state per page (controls helpful gesture cues)
+      const unlocked = new Array(totalPages).fill(false);
+      const defaultCues = [
+        'Slide up or tap the cup lid',
+        'Scratch or tap to reveal the forecast',
+        'Tap or click anywhere on the bill',
+        'Drag or tap all 4 clouds into the mug',
+        'Slide or tap the gift bag to untie',
+        'Swipe or click the wheel to spin it',
+        'Tap or click each Polaroid to flip it',
+        'Wipe or tap the cocoa foam away',
+        'Tap or click the wish jar 5 times',
+        'Slide or tap the two mugs to clink'
+      ];
+
+      // Build 10 clickable coffee bean progress dots
+      for (let i = 0; i < totalPages; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'bean-dot' + (i === 0 ? ' active' : '');
+        dot.title = `Page ${i + 1}`;
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToPage(i);
+        });
+        progressBar.appendChild(dot);
+      }
+      const beanDots = Array.from(document.querySelectorAll('.bean-dot'));
+      const edgeLeft = document.getElementById('edge-left');
+      const edgeRight = document.getElementById('edge-right');
+
+      function updateCue() {
+        edgeLeft.classList.toggle('disabled', currentPage === 0);
+        edgeRight.classList.toggle('disabled', false);
+        if (currentPage === totalPages - 1 && unlocked[currentPage]) {
+          cueText.innerHTML = '<span class="cue-arrow">←</span> Swipe, click right edge, or press → to start over';
+        } else if (unlocked[currentPage]) {
+          cueText.innerHTML = '<span class="cue-arrow">←</span> Swipe, click right edge, or press → for next surprise';
+        } else {
+          cueText.textContent = defaultCues[currentPage];
+        }
+      }
+
+      // Clickable left/right edges for effortless laptop navigation
+      edgeLeft.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentPage > 0) goToPage(currentPage - 1);
+      });
+      edgeRight.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToPage(currentPage + 1);
+      });
+
+      // Keyboard Arrow Left/Right navigation for laptops
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+        if (e.key === 'ArrowLeft' && currentPage > 0) goToPage(currentPage - 1);
+      });
+
+      function goToPage(index) {
+        if (index === currentPage) return;
+        const target = (index + totalPages) % totalPages;
+        const prev = currentPage;
+        currentPage = target;
+
+        pages.forEach((p, i) => {
+          p.classList.remove('active', 'exit-left');
+          if (i === currentPage) {
+            p.classList.add('active');
+          } else if (i === prev && target > prev) {
+            p.classList.add('exit-left');
+          }
+        });
+
+        beanDots.forEach((d, i) => {
+          d.classList.toggle('active', i === currentPage);
+          d.classList.toggle('done', i < currentPage);
+        });
+
+        // Init canvas sizes when entering scratch/wipe pages
+        if (currentPage === 1) initScratchCanvas();
+        if (currentPage === 7) initWipeCanvas();
+
+        updateCue();
+      }
+
+      // Particle burst helper
+      function burstFX(x, y, emojis = ['✨', '☕', '💛', '🎉'], count = 22) {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = 'fx-particle';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+          el.style.fontSize = (16 + Math.random() * 18) + 'px';
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 70 + Math.random() * 170;
+          el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          el.style.setProperty('--dy', (Math.sin(angle) * dist - 50) + 'px');
+          el.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+          fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1700);
+        }
+      }
+
+      // Subtle Web Audio toast clink
+      function playClinkSound() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1180, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(860, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.36);
+        } catch (e) {}
+      }
+
+      // Global swipe navigation (ignores interactive canvas/drag zones)
+      let swipeStartX = 0, swipeStartY = 0, swipeActive = false;
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#scratch-canvas, #wipe-canvas, #wheel-canvas, .flavor-cloud, #mug-left, #mug-right, #p1-lid, #edge-left, #edge-right, .bean-dot')) {
+          swipeActive = false;
+          return;
+        }
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+        swipeActive = true;
+      });
+      document.addEventListener('pointerup', (e) => {
+        if (!swipeActive) return;
+        swipeActive = false;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToPage(currentPage + 1);
+          else if (currentPage > 0) goToPage(currentPage - 1);
+        }
+      });
+
+      // ================= Ambient Canvas (Steam & Sparkles) =================
+      const ambCanvas = document.getElementById('ambient-canvas');
+      const ambCtx = ambCanvas.getContext('2d');
+      let particles = [];
+      function resizeAmbient() {
+        ambCanvas.width = window.innerWidth;
+        ambCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeAmbient);
+      resizeAmbient();
+
+      for (let i = 0; i < 36; i++) {
+        particles.push({
+          x: Math.random() * ambCanvas.width,
+          y: Math.random() * ambCanvas.height,
+          r: 1.5 + Math.random() * 3.5,
+          vy: -0.25 - Math.random() * 0.45,
+          vx: (Math.random() - 0.5) * 0.25,
+          alpha: 0.12 + Math.random() * 0.35
+        });
+      }
+      function animateAmbient() {
+        ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y < -10) {
+            p.y = ambCanvas.height + 10;
+            p.x = Math.random() * ambCanvas.width;
+          }
+          ambCtx.beginPath();
+          ambCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ambCtx.fillStyle = `rgba(240, 192, 108, ${p.alpha})`;
+          ambCtx.fill();
+        });
+        requestAnimationFrame(animateAmbient);
+      }
+      animateAmbient();
+
+      // ================= PAGE 1: Slide up lid =================
+      const p1Lid = document.getElementById('p1-lid');
+      let lidStartY = 0, lidDragging = false;
+      p1Lid.addEventListener('pointerdown', (e) => {
+        lidDragging = true;
+        lidStartY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!lidDragging || unlocked[0]) return;
+        const dy = e.clientY - lidStartY;
+        if (dy < 0) p1Lid.style.transform = `translateY(${Math.max(dy, -90)}px)`;
+        if (dy < -42) {
+          lidDragging = false;
+          openP1Lid();
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        if (lidDragging && !unlocked[0]) {
+          lidDragging = false;
+          p1Lid.style.transform = '';
+        }
+      });
+      p1Lid.addEventListener('click', () => { if (!unlocked[0]) openP1Lid(); });
+      function openP1Lid() {
+        unlocked[0] = true;
+        p1Lid.classList.add('opened');
+        document.getElementById('p1-reveal').classList.add('show');
+        const rect = p1Lid.getBoundingClientRect();
+        burstFX(rect.left + rect.width / 2, rect.top + 20, ['✨', '☁️', '☕', '🎊'], 28);
+        updateCue();
+      }
+
+      // ================= PAGE 2: Scratch Receipt =================
+      let scratchInitDone = false;
+      function initScratchCanvas() {
+        const canvas = document.getElementById('scratch-canvas');
+        const wrap = document.getElementById('scratch-wrap');
+        if (scratchInitDone || !wrap.clientWidth) return;
+        scratchInitDone = true;
+        canvas.width = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#c88d55');
+        grad.addColorStop(0.5, '#f0c06c');
+        grad.addColorStop(1, '#a96e3a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(44,26,18,0.65)';
+        ctx.font = '700 16px Quicksand, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCRATCH HERE ✨', canvas.width / 2, canvas.height / 2 + 6);
+
+        let scratching = false;
+        const finishScratch = () => {
+          if (unlocked[1]) return;
+          unlocked[1] = true;
+          canvas.style.opacity = '0';
+          canvas.style.pointerEvents = 'none';
+          const rect = canvas.getBoundingClientRect();
+          burstFX(rect.left + rect.width / 2, rect.top + rect.height / 2, ['✨', '💛', '☕'], 20);
+          updateCue();
+        };
+        const scratch = (x, y, radius = 24) => {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          if (!unlocked[1]) {
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let cleared = 0;
+            for (let i = 3; i < data.length; i += 32) {
+              if (data[i] < 128) cleared++;
+            }
+            if (cleared / (data.length / 32) > 0.42) {
+              finishScratch();
+            }
+          }
+        };
+        canvas.addEventListener('pointerdown', (e) => { scratching = true; const r = canvas.getBoundingClientRect(); scratch(e.clientX - r.left, e.clientY - r.top, 30); });
+        canvas.addEventListener('pointermove', (e) => { if (!scratching) return; const r = canvas.getBoundingClientRect(); scratch(e.clientX - r.left, e.clientY - r.top, 24); });
+        canvas.addEventListener('dblclick', finishScratch);
+        window.addEventListener('pointerup', () => scratching = false);
+      }
+
+      // ================= PAGE 3: Stamp & Flip Bill =================
+      let p3Step = 0;
+      document.getElementById('p3-card').addEventListener('click', (e) => {
+        if (p3Step === 0) {
+          p3Step = 1;
+          document.getElementById('p3-stamp').classList.add('stamped');
+          burstFX(e.clientX, e.clientY, ['💥', '✨', '❤️'], 14);
+          setTimeout(() => {
+            document.getElementById('p3-inner').classList.add('flipped');
+            unlocked[2] = true;
+            updateCue();
+          }, 850);
+        } else {
+          document.getElementById('p3-inner').classList.toggle('flipped');
+        }
+      });
+
+      // ================= PAGE 4: Brew Clouds =================
+      let cloudsIn = 0;
+      const liquid = document.getElementById('brew-liquid');
+      const compliment = document.getElementById('brew-compliment');
+      document.querySelectorAll('.flavor-cloud').forEach(cloud => {
+        let dragging = false, sx = 0, sy = 0;
+        const dropIn = () => {
+          if (cloud.classList.contains('used')) return;
+          cloud.classList.add('used');
+          cloudsIn++;
+          liquid.style.background = cloud.dataset.color;
+          liquid.style.boxShadow = `0 0 18px ${cloud.dataset.color}`;
+          compliment.textContent = cloud.dataset.msg;
+          const mr = document.getElementById('brew-mug').getBoundingClientRect();
+          burstFX(mr.left + mr.width / 2, mr.top + 20, ['✨', '☕'], 10);
+          if (cloudsIn >= 4) {
+            unlocked[3] = true;
+            compliment.textContent = 'PERFECT BLEND! Ready for 2027 ✨';
+            burstFX(mr.left + mr.width / 2, mr.top, ['🎉', '☕', '💛', '✨'], 26);
+            updateCue();
+          }
+        };
+        cloud.addEventListener('pointerdown', (e) => { dragging = true; sx = e.clientX; sy = e.clientY; });
+        cloud.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          cloud.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+        });
+        cloud.addEventListener('pointerup', () => { dragging = false; dropIn(); });
+        cloud.addEventListener('click', dropIn);
+      });
+
+      // ================= PAGE 5: Mystery Gift Untie =================
+      const giftStage = document.getElementById('gift-stage');
+      let twineStartX = 0, twineDown = false;
+      giftStage.addEventListener('pointerdown', (e) => { twineDown = true; twineStartX = e.clientX; });
+      giftStage.addEventListener('pointermove', (e) => {
+        if (!twineDown || unlocked[4]) return;
+        if (Math.abs(e.clientX - twineStartX) > 45) {
+          twineDown = false;
+          openGift();
+        }
+      });
+      giftStage.addEventListener('click', () => { if (!unlocked[4]) openGift(); });
+      function openGift() {
+        unlocked[4] = true;
+        document.getElementById('gift-bag').classList.add('opened');
+        document.getElementById('gift-coupon').classList.add('show');
+        const r = giftStage.getBoundingClientRect();
+        burstFX(r.left + r.width / 2, r.top + r.height / 2, ['🎁', '☕', '✨', '🎉'], 28);
+        updateCue();
+      }
+
+      // ================= PAGE 6: Prize Wheel =================
+      const wCanvas = document.getElementById('wheel-canvas');
+      const wCtx = wCanvas.getContext('2d');
+      const slices = ['Late Night Drive', 'Ice Cream Date', 'Movie Marathon', 'Your Choice!', 'Free Dessert', 'Long Hug'];
+      const sliceColors = ['#5c3824', '#8c5a36', '#472a1a', '#b37a45', '#6e432a', '#9c683d'];
+      let wAngle = 0, wVel = 0, spinning = false;
+      function drawWheel() {
+        const cx = 160, cy = 160, r = 152;
+        const arc = (Math.PI * 2) / slices.length;
+        wCtx.clearRect(0, 0, 320, 320);
+        slices.forEach((label, i) => {
+          const a = wAngle + i * arc;
+          wCtx.beginPath();
+          wCtx.moveTo(cx, cy);
+          wCtx.arc(cx, cy, r, a, a + arc);
+          wCtx.closePath();
+          wCtx.fillStyle = sliceColors[i];
+          wCtx.fill();
+          wCtx.strokeStyle = '#f0c06c';
+          wCtx.lineWidth = 2;
+          wCtx.stroke();
+          wCtx.save();
+          wCtx.translate(cx, cy);
+          wCtx.rotate(a + arc / 2);
+          wCtx.fillStyle = '#faf3ea';
+          wCtx.font = '700 13px Quicksand, sans-serif';
+          wCtx.textAlign = 'right';
+          wCtx.fillText(label, r - 14, 5);
+          wCtx.restore();
+        });
+        wCtx.beginPath();
+        wCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+        wCtx.fillStyle = '#f0c06c';
+        wCtx.fill();
+      }
+      drawWheel();
+      function spinLoop() {
+        if (!spinning) return;
+        wAngle += wVel;
+        wVel *= 0.978;
+        drawWheel();
+        if (wVel < 0.004) {
+          spinning = false;
+          const arc = (Math.PI * 2) / slices.length;
+          const normalized = ((Math.PI * 1.5 - wAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          const win = slices[Math.floor(normalized / arc)];
+          document.getElementById('wheel-result').textContent = `🎉 You won: ${win}!`;
+          unlocked[5] = true;
+          const r = wCanvas.getBoundingClientRect();
+          burstFX(r.left + r.width / 2, r.top + r.height / 2, ['✨', '🎉', '💛'], 24);
+          updateCue();
+          return;
+        }
+        requestAnimationFrame(spinLoop);
+      }
+      wCanvas.addEventListener('pointerdown', () => {
+        if (spinning) return;
+        wVel = 0.38 + Math.random() * 0.25;
+        spinning = true;
+        spinLoop();
+      });
+
+      // ================= PAGE 7: Polaroids =================
+      const flippedPols = new Set();
+      document.querySelectorAll('.polaroid-wrap').forEach(wrap => {
+        wrap.addEventListener('click', () => {
+          wrap.querySelector('.polaroid-inner').classList.toggle('flipped');
+          flippedPols.add(wrap.dataset.pol);
+          if (flippedPols.size >= 3 && !unlocked[6]) {
+            unlocked[6] = true;
+            updateCue();
+          }
+        });
+      });
+
+      // ================= PAGE 8: Latte Foam Wipe =================
+      let wipeInitDone = false;
+      function initWipeCanvas() {
+        const canvas = document.getElementById('wipe-canvas');
+        const wrap = document.getElementById('wipe-wrap');
+        if (wipeInitDone || !wrap.clientWidth) return;
+        wipeInitDone = true;
+        canvas.width = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#5c3621';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(40,20,10,0.45)' : 'rgba(130,82,48,0.4)';
+          ctx.beginPath();
+          ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 2 + Math.random() * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        let wiping = false;
+        const finishWipe = () => {
+          if (unlocked[7]) return;
+          unlocked[7] = true;
+          canvas.style.opacity = '0';
+          canvas.style.pointerEvents = 'none';
+          const rect = canvas.getBoundingClientRect();
+          burstFX(rect.left + rect.width / 2, rect.top + rect.height / 2, ['🤍', '✨', '☕'], 18);
+          updateCue();
+        };
+        const wipe = (x, y, radius = 26) => {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          if (!unlocked[7]) {
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let cleared = 0;
+            for (let i = 3; i < data.length; i += 32) {
+              if (data[i] < 128) cleared++;
+            }
+            if (cleared / (data.length / 32) > 0.36) {
+              finishWipe();
+            }
+          }
+        };
+        canvas.addEventListener('pointerdown', (e) => { wiping = true; const r = canvas.getBoundingClientRect(); wipe(e.clientX - r.left, e.clientY - r.top, 32); });
+        canvas.addEventListener('pointermove', (e) => { if (!wiping) return; const r = canvas.getBoundingClientRect(); wipe(e.clientX - r.left, e.clientY - r.top, 26); });
+        canvas.addEventListener('dblclick', finishWipe);
+        window.addEventListener('pointerup', () => wiping = false);
+      }
+
+      // ================= PAGE 9: Wish Jar =================
+      const wishes = ['Good Health', 'Big Wins', 'Peace of Mind', 'Dream Travel', 'Pure Happiness'];
+      let wishIdx = 0;
+      document.getElementById('p9-jar').addEventListener('click', (e) => {
+        if (wishIdx >= wishes.length) return;
+        const lantern = document.createElement('div');
+        lantern.className = 'floating-lantern';
+        lantern.textContent = '✨ ' + wishes[wishIdx];
+        lantern.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
+        fxLayer.appendChild(lantern);
+        setTimeout(() => lantern.remove(), 3300);
+        wishIdx++;
+        const left = wishes.length - wishIdx;
+        document.getElementById('jar-counter').textContent = left > 0 ? `${left} left ✨` : 'All sent! 🌟';
+        if (left === 0) {
+          unlocked[8] = true;
+          updateCue();
+        }
+      });
+
+      // ================= PAGE 10: Clink Mugs =================
+      const mugL = document.getElementById('mug-left');
+      const mugR = document.getElementById('mug-right');
+      let lx = 0, rx = 0, dragL = false, dragR = false, startL = 0, startR = 0;
+      mugL.addEventListener('pointerdown', (e) => { dragL = true; startL = e.clientX - lx; });
+      mugR.addEventListener('pointerdown', (e) => { dragR = true; startR = e.clientX - rx; });
+      window.addEventListener('pointermove', (e) => {
+        if (unlocked[9]) return;
+        if (dragL) {
+          lx = Math.max(0, Math.min(95, e.clientX - startL));
+          mugL.style.transform = `translateX(${lx}px) rotate(${lx * 0.14}deg)`;
+        }
+        if (dragR) {
+          rx = Math.min(0, Math.max(-95, e.clientX - startR));
+          mugR.style.transform = `translateX(${rx}px) rotate(${rx * 0.14}deg)`;
+        }
+        if (lx - rx > 110) triggerClink();
+      });
+      window.addEventListener('pointerup', () => { dragL = false; dragR = false; });
+      // Also allow tapping either mug to nudge closer for effortless mobile play
+      mugL.addEventListener('click', () => { if (!unlocked[9]) triggerClink(); });
+      mugR.addEventListener('click', () => { if (!unlocked[9]) triggerClink(); });
+
+      function triggerClink() {
+        if (unlocked[9]) return;
+        unlocked[9] = true;
+        mugL.style.transform = 'translateX(62px) rotate(12deg)';
+        mugR.style.transform = 'translateX(-62px) rotate(-12deg)';
+        playClinkSound();
+        document.getElementById('clink-msg').classList.add('show');
+        const st = document.getElementById('clink-stage').getBoundingClientRect();
+        burstFX(st.left + st.width / 2, st.top + st.height / 2, ['✨', '☕', '🎉', '💛', '🥂'], 42);
+        updateCue();
+      }
+    })();
+  </script>
+</body>
+</html>
